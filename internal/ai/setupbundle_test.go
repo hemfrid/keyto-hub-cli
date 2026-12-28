@@ -94,8 +94,9 @@ func TestPinManagedBySetup(t *testing.T) {
 		pin  string
 		want bool
 	}{
-		"setup.sh header":   {setupBundlePin, true},
-		"CRLF line endings": {strings.ReplaceAll(setupBundlePin, "\n", "\r\n"), true},
+		"setup.sh header":         {setupBundlePin, true},
+		"CRLF line endings":       {strings.ReplaceAll(setupBundlePin, "\n", "\r\n"), true},
+		"long comment line first": {"# " + strings.Repeat("x", 100_000) + "\n" + setupBundlePin, true},
 		"keyto ai init header": {"# Version-pin / provenance record for the installed AI skills bundle.\n" +
 			"# Written by `keyto ai init`; updated by `keyto ai update`. Committed.\ntag: v1.3.2\n", false},
 		"mention below the header only": {"# Written by `keyto ai init`; updated by `keyto ai update`. Committed.\n" +

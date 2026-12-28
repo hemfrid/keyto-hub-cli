@@ -1,8 +1,6 @@
 package ai
 
 import (
-	"bufio"
-	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -20,9 +18,10 @@ const setupBundleMarker = "setup.sh --bundle"
 
 // SetupBundleHowTo says how a setup.sh --bundle install is updated.
 const SetupBundleHowTo = "Update it the way it was installed: with ai-capabilities' skillset-update bot,\n" +
-	"or by running `bash setup.sh --bundle` from a hemfrid/ai-capabilities checkout\n" +
-	"with --dest set to this repo and the tier, stack and tracker in " + PinPath + "\n" +
-	"(see docs/bundles-and-tiers.md in ai-capabilities)."
+	"or by running `bash setup.sh --bundle ... --yes` from a hemfrid/ai-capabilities\n" +
+	"checkout with --dest set to this repo, --source-sha set to that checkout's commit,\n" +
+	"and the tier, stack and tracker in " + PinPath + "\n" +
+	"(all flags: docs/bundles-and-tiers.md in ai-capabilities)."
 
 // ErrManagedBySetup refuses to change a repo whose bundle setup.sh --bundle
 // installed.
@@ -41,9 +40,8 @@ func PinManagedBySetup(repoRoot string) (bool, error) {
 		}
 		return false, fmt.Errorf("ai: read pin: %w", err)
 	}
-	sc := bufio.NewScanner(bytes.NewReader(data))
-	for sc.Scan() {
-		line := strings.TrimSpace(sc.Text())
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
 		}
