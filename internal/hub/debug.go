@@ -174,11 +174,15 @@ type DebugD1 struct {
 }
 
 // DebugDatabase is GET …/debug/database: the bare CNPG cluster array for a
-// Next.js project, or {"kind":"d1","status":…} for a Workers project. D1 is
-// nil for the array.
+// Next.js project, or {"kind":"d1","status":…,"postgres"?:[…]|null} for a
+// Workers project. D1 is nil for the array. Postgres is a Workers project's
+// CNPG clusters: the Hub sends the key only when one runs, so absent stays
+// nil, and null (the cluster read failed) sets PostgresUnavailable.
 type DebugDatabase struct {
-	Clusters []DebugDbCluster
-	D1       *DebugD1
+	Clusters            []DebugDbCluster
+	D1                  *DebugD1
+	Postgres            []DebugDbCluster
+	PostgresUnavailable bool
 }
 
 // ErrUnknownDatabaseShape is a database answer that is neither shape, e.g. a
@@ -192,7 +196,8 @@ func (d *DebugDatabase) UnmarshalJSON(b []byte) error {
 		return json.Unmarshal(b, &d.Clusters)
 	}
 	var obj struct {
-		Kind string `json:"kind"`
+		Kind     string          `json:"kind"`
+		Postgres json.RawMessage `json:"postgres"`
 		DebugD1
 	}
 	if err := json.Unmarshal(b, &obj); err != nil {
@@ -201,7 +206,19 @@ func (d *DebugDatabase) UnmarshalJSON(b []byte) error {
 	if obj.Kind != "d1" {
 		return ErrUnknownDatabaseShape
 	}
-	*d = DebugDatabase{D1: &obj.DebugD1}
+	out := DebugDatabase{D1: &obj.DebugD1}
+	// A RawMessage field is nil when the key is absent and holds the literal
+	// `null` when the Hub sent null.
+	switch {
+	case obj.Postgres == nil:
+	case string(obj.Postgres) == "null":
+		out.PostgresUnavailable = true
+	default:
+		if err := json.Unmarshal(obj.Postgres, &out.Postgres); err != nil {
+			return err
+		}
+	}
+	*d = out
 	return nil
 }
 

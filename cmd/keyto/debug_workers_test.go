@@ -15,7 +15,8 @@ import (
 
 // The Hub's debug API answers two shapes (keyto-hub lib/project-debug-shape.ts):
 // a Next.js project's `database` is the bare CNPG array and its overview has
-// no `d1` key; a Workers project's `database` is {"kind":"d1","status":…} and
+// no `d1` key; a Workers project's `database` is {"kind":"d1","status":…},
+// plus `postgres: [clusters] | null` only when it runs a CNPG cluster, and
 // its overview keeps `databases: []` and adds `d1: {status} | null`. The
 // fixtures in testdata/debug carry both, the Workers ones with extra keys the
 // CLI must ignore. The Next.js goldens were written by the CLI before it knew
@@ -42,6 +43,8 @@ func TestRenderDebug_Golden(t *testing.T) {
 		{"overview", "overview-nextjs"},
 		{"database", "database-workers"},
 		{"database", "database-workers-no-status"},
+		{"database", "database-workers-postgres"},
+		{"database", "database-workers-postgres-unavailable"},
 		{"overview", "overview-workers"},
 		{"overview", "overview-workers-d1-unavailable"},
 		{"overview", "overview-workers-no-status"},
