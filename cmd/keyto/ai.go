@@ -117,6 +117,11 @@ func runAIStatus(ctx context.Context, root string, deps ai.Deps) error {
 }
 
 func writeAIStatus(w io.Writer, st *ai.Status) {
+	if st.ManagedBySetup {
+		fmt.Fprintln(w, "Bundle managed by ai-capabilities' setup.sh --bundle; 'keyto ai update' does not update it.")
+		fmt.Fprintln(w, ai.SetupBundleHowTo)
+		return
+	}
 	if st.UpToDate {
 		fmt.Fprintf(w, "Bundle %s — up to date.\n", st.InstalledTag)
 	} else {

@@ -28,6 +28,9 @@ type UpdateResult struct {
 // (post-substitution) install hash are touched. Substitution reuses the
 // PINNED inputs so hashes stay comparable across versions.
 func Update(ctx context.Context, root string, d Deps) (*UpdateResult, error) {
+	if err := refuseSetupBundle(root); err != nil {
+		return nil, err
+	}
 	clean, err := IsClean(root)
 	if err != nil {
 		return nil, err

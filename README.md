@@ -239,6 +239,15 @@ working tree. After the command completes, review and commit the diff.
 available, and which bundle files have been locally modified or deleted since
 install. No network write; read-only.
 
+**Repos set up with ai-capabilities' `setup.sh --bundle`** (Hub-provisioned
+repos; the pin's header says "Written by ai-general-capabilities setup.sh
+--bundle") are not `keyto ai`'s to change. `keyto ai update` and `keyto ai init`
+refuse there, change no file and exit non-zero; `keyto ai status` says the
+bundle is managed by `setup.sh --bundle`. Update such a repo the way it was
+installed: with ai-capabilities' skillset-update bot, or by running
+`setup.sh --bundle` from an ai-capabilities checkout with the pin's tier, stack
+and tracker (ai-capabilities `docs/bundles-and-tiers.md`).
+
 > **Renamed:** clone+wire moved from `keyto start` to **`keyto checkout`**;
 > `keyto start` is now the local boot loop. `keyto start <name>` and the old
 > `keyto dev` still work for now but print a deprecation notice. After upgrading,

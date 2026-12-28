@@ -12,7 +12,8 @@ import (
 )
 
 // PinPath is the committed provenance record, shared with Hub-provisioned
-// repos (written there by ai-capabilities setup.sh --bundle). The
+// repos (written there by ai-capabilities setup.sh --bundle, in its own
+// schema; keyto ai leaves such a pin alone, see setupbundle.go). The
 // ai-capabilities bot greps top-level keys line-wise — keep this file flat
 // YAML with two-space block indent.
 const PinPath = ".keyto/skills-bundle.yaml"
