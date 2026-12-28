@@ -246,8 +246,8 @@ refuse there, change no file and exit non-zero; `keyto ai status` says the
 bundle is managed by `setup.sh --bundle`. Update such a repo the way it was
 installed: with ai-capabilities' skillset-update bot, or by running
 `setup.sh --bundle --yes` from an ai-capabilities checkout with its
-`--source-sha` and the pin's tier, stack and tracker (all flags:
-ai-capabilities `docs/bundles-and-tiers.md`).
+`--source-sha` and the pin's tier, stack and tracker (all flags, ADO ones
+included: `bash setup.sh --help`).
 
 > **Renamed:** clone+wire moved from `keyto start` to **`keyto checkout`**;
 > `keyto start` is now the local boot loop. `keyto start <name>` and the old

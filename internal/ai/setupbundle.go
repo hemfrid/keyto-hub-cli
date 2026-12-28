@@ -21,7 +21,7 @@ const SetupBundleHowTo = "Update it the way it was installed: with ai-capabiliti
 	"or by running `bash setup.sh --bundle ... --yes` from a hemfrid/ai-capabilities\n" +
 	"checkout with --dest set to this repo, --source-sha set to that checkout's commit,\n" +
 	"and the tier, stack and tracker in " + PinPath + "\n" +
-	"(all flags: docs/bundles-and-tiers.md in ai-capabilities)."
+	"(all flags, ADO ones included: bash setup.sh --help)."
 
 // ErrManagedBySetup refuses to change a repo whose bundle setup.sh --bundle
 // installed.
