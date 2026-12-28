@@ -76,6 +76,37 @@ func TestRenderD1_NoBindingsAndNoSnapshot(t *testing.T) {
 	}
 }
 
+// The Hub sends `postgres` only when a cluster runs, but an empty array must
+// still print exactly the D1 section, as a Workers answer without the key does.
+func TestRenderD1_EmptyPostgresPrintsOnlyD1(t *testing.T) {
+	const status = `"status":{"runtime":"v1.0.0","workerd":"w","d1":[],"kv":[],"lastSnapshot":null}`
+	without := render(t, "database", `{"kind":"d1",`+status+`}`, palette{})
+	if got := render(t, "database", `{"kind":"d1",`+status+`,"postgres":[]}`, palette{}); got != without {
+		t.Fatalf("postgres: [] changed the output\n--- got\n%s\n--- want\n%s", got, without)
+	}
+}
+
+// A Workers project's cluster comes from the same CNPG read as a Next.js
+// one's, so its strings may not reach the terminal raw either.
+func TestRenderD1_PostgresStringsAreSanitised(t *testing.T) {
+	evil := `\u001b]0;pwned\u0007\u001b[2J`
+	forge := `x\nSecret sync:\n  db: synced`
+	body := `{"kind":"d1","status":null,"postgres":[{"name":"pg` + evil + `","phase":"` + forge + `",` +
+		`"instances":1,"readyInstances":1,"primary":"p` + evil + `","lastFailover":"` + forge + `"}]}`
+	for _, c := range []palette{{}, {on: true}} {
+		out := render(t, "database", body, c)
+		if strings.Contains(out, "\x1b]") || strings.Contains(out, "\x1b[2J") || strings.Contains(out, "\a") {
+			t.Fatalf("a terminal escape from the cluster got through: %q", out)
+		}
+		if strings.Contains(out, "\nSecret sync:\n  db: synced") {
+			t.Fatalf("the cluster forged output lines: %q", out)
+		}
+		if !strings.Contains(out, "\nPostgres:\n") {
+			t.Fatalf("the cluster was not rendered: %q", out)
+		}
+	}
+}
+
 func TestRenderD1_UnknownDatabaseKindIsAnError(t *testing.T) {
 	var buf bytes.Buffer
 	err := renderDebugColour(&buf, "database", json.RawMessage(`{"kind":"mongo","clusters":[]}`), false, palette{})
