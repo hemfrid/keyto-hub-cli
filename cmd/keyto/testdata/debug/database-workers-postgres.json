@@ -1,0 +1,14 @@
+{
+  "kind": "d1",
+  "status": {
+    "runtime": "v1.2.0",
+    "workerd": "1.20261010.0",
+    "d1": [{"binding": "DB", "bytes": 4096, "migrations": ["0001_init.sql"]}],
+    "kv": [],
+    "lastSnapshot": null
+  },
+  "postgres": [
+    {"name": "acme-pg", "phase": "Cluster in healthy state", "instances": 1, "readyInstances": 1, "primary": "acme-pg-1", "lastFailover": null, "futureField": 1}
+  ],
+  "futureTopLevel": 1
+}

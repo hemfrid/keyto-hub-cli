@@ -537,10 +537,18 @@ func renderDebugColour(w io.Writer, kind string, raw json.RawMessage, asJSON boo
 		if err := json.Unmarshal(raw, &db); err != nil {
 			return err
 		}
-		if db.D1 != nil {
-			renderD1(w, c, db.D1)
-		} else {
+		if db.D1 == nil {
 			renderDbs(w, c, db.Clusters)
+			break
+		}
+		renderD1(w, c, db.D1)
+		// A Workers project without Postgres prints exactly the D1 section.
+		switch {
+		case db.PostgresUnavailable:
+			fmt.Fprintln(w, "\nPostgres: unavailable")
+		case len(db.Postgres) > 0:
+			fmt.Fprintln(w, "\nPostgres:")
+			renderDbs(w, c, db.Postgres)
 		}
 	case "logs":
 		var l hub.DebugLogs
