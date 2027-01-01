@@ -14,11 +14,21 @@ type Status struct {
 	UpToDate     bool
 	Modified     []string // bundle files locally edited since install
 	Missing      []string // bundle files locally deleted since install
+	// ManagedBySetup: ai-capabilities' setup.sh --bundle installed the
+	// bundle, so keyto ai does not update it; the other fields are empty.
+	ManagedBySetup bool
 }
 
 // GetStatus compares the pin against the latest release tag and against the
 // working tree (post-substitution baseline hashes).
 func GetStatus(ctx context.Context, root string, d Deps) (*Status, error) {
+	managed, err := PinManagedBySetup(root)
+	if err != nil {
+		return nil, err
+	}
+	if managed {
+		return &Status{ManagedBySetup: true}, nil
+	}
 	pin, err := LoadPin(root)
 	if err != nil {
 		return nil, err

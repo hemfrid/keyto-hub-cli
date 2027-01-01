@@ -41,6 +41,9 @@ func fileMode(path string) os.FileMode {
 // clean tree required, never overwrites existing files, substitutes the two
 // CLI-known placeholders, writes the .keyto pin with post-substitution hashes.
 func Init(ctx context.Context, root string, d Deps) (*InitResult, error) {
+	if err := refuseSetupBundle(root); err != nil {
+		return nil, err
+	}
 	clean, err := IsClean(root)
 	if err != nil {
 		return nil, err

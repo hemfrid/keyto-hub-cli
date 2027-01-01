@@ -68,3 +68,17 @@ func TestAIReports_AnOrdinaryPathIsUnchanged(t *testing.T) {
 		t.Errorf("got %q, want %q", out.String(), want)
 	}
 }
+
+// A repo whose bundle ai-capabilities' setup.sh --bundle installed is not
+// keyto ai's to update (#53): status says how it is updated instead.
+func TestAIStatusReport_SetupBundleDoesNotAdviseUpdate(t *testing.T) {
+	var out bytes.Buffer
+	writeAIStatus(&out, &ai.Status{ManagedBySetup: true})
+	got := out.String()
+	if strings.Contains(got, "Run 'keyto ai update'") || strings.Contains(got, "newer release") {
+		t.Errorf("status advises keyto ai update for a setup.sh --bundle repo: %q", got)
+	}
+	if !strings.Contains(got, "setup.sh --bundle") {
+		t.Errorf("status should say the bundle is managed by setup.sh --bundle: %q", got)
+	}
+}
