@@ -236,8 +236,10 @@ func TestHelper_Erase_MatchingHost_PrintsReloginHint(t *testing.T) {
 	if out.String() != "" {
 		t.Errorf("erase must produce no stdout; got: %q", out.String())
 	}
-	if !strings.Contains(errOut.String(), "keyto auth") {
-		t.Errorf("expected a re-login hint on stderr; got: %q", errOut.String())
+	// Older CLIs still answer a plain `keyto auth` with "Already authenticated"
+	// for a revoked credential, so the hint names --force.
+	if !strings.Contains(errOut.String(), "keyto auth --force") {
+		t.Errorf("expected a re-login hint naming `keyto auth --force` on stderr; got: %q", errOut.String())
 	}
 }
 

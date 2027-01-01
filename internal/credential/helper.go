@@ -24,8 +24,11 @@ import (
 )
 
 const (
-	expiredMsg  = "keyto: your sign-in has expired — run `keyto auth` to sign in again"
-	rejectedMsg = "keyto: the Hub rejected your credential (expired or revoked) — run `keyto auth` to sign in again"
+	expiredMsg = "keyto: your sign-in has expired — run `keyto auth` to sign in again"
+	// rejectedMsg names --force: a keyto older than the Hub check in `keyto
+	// auth` answers a plain `keyto auth` with "Already authenticated" for a
+	// credential the Hub has revoked, until its stored expiry.
+	rejectedMsg = "keyto: the Hub rejected your credential (expired or revoked) — run `keyto auth --force` to sign in again"
 )
 
 // Helper implements the git credential helper protocol.

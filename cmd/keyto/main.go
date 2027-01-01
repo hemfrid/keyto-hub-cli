@@ -919,10 +919,23 @@ func reuseCredential(c *config.Creds, hub string, force bool) bool {
 }
 
 // runAuth performs the full loopback + PKCE login, persists the credential,
-// and prints a success message. If a valid credential for the same Hub is
-// already stored it short-circuits (no new token is minted) unless --force is
-// given — this stops repeated `keyto auth` from piling up CLI tokens.
+// and prints a success message. If a credential for the same Hub is already
+// stored, unexpired, and the Hub still accepts it, it short-circuits (no new
+// token is minted) unless --force is given — this stops repeated `keyto auth`
+// from piling up CLI tokens.
 func runAuth(args []string) error {
+	return runAuthTo(context.Background(), args, os.Stdout, os.Stderr)
+}
+
+// runAuthTo is runAuth writing to out and errOut.
+//
+// A stored credential is checked with the Hub before it is reused: the Hub
+// keeps one active CLI credential per user, so a login on another machine (or
+// a revoke under /settings) refuses it well before its expiry. A 401 means the
+// Hub refuses it, and the login flow runs as if --force were given. Any other
+// failure (no answer, a 5xx) is not proof of that, so the stored credential is
+// kept and the user is told it could not be checked.
+func runAuthTo(ctx context.Context, args []string, out, errOut io.Writer) error {
 	force := false
 	for _, a := range args {
 		if a == "--force" || a == "-f" {
@@ -933,15 +946,17 @@ func runAuth(args []string) error {
 	hub := hubURL()
 
 	if existing, err := config.Load(); err == nil && reuseCredential(existing, hub, force) {
-		fmt.Println(signedInLine("Already authenticated as", existing.UserName, existing.UserEmail) + ".")
-		if !existing.ExpiresAt.IsZero() {
-			fmt.Printf("Credential valid until %s.\n", existing.ExpiresAt.Local().Format("2006-01-02 15:04 MST"))
+		if checkStoredCredential(ctx, errOut) {
+			fmt.Fprintln(out, signedInLine("Already authenticated as", existing.UserName, existing.UserEmail)+".")
+			if !existing.ExpiresAt.IsZero() {
+				fmt.Fprintf(out, "Credential valid until %s.\n", existing.ExpiresAt.Local().Format("2006-01-02 15:04 MST"))
+			}
+			fmt.Fprintln(out, "Re-authenticate (mint a new token) with: keyto auth --force")
+			return nil
 		}
-		fmt.Println("Re-authenticate (mint a new token) with: keyto auth --force")
-		return nil
 	}
 
-	tr, err := auth.Run(context.Background(), auth.Options{
+	tr, err := authRun(ctx, auth.Options{
 		HubURL:  hub,
 		OpenURL: browser.OpenURL,
 	})
@@ -957,8 +972,26 @@ func runAuth(args []string) error {
 	}); err != nil {
 		return fmt.Errorf("save credentials: %w", err)
 	}
-	fmt.Println(signedInLine("Authenticated as", tr.UserName, tr.UserEmail))
+	fmt.Fprintln(out, signedInLine("Authenticated as", tr.UserName, tr.UserEmail))
 	return nil
+}
+
+// checkStoredCredential asks the Hub whether it still accepts the stored
+// credential (probeHubCredential, bounded by probeTimeout) and reports whether
+// `keyto auth` should reuse it. Only a 401 says no; when the Hub could not be
+// asked, it warns on errOut and says yes.
+func checkStoredCredential(ctx context.Context, errOut io.Writer) bool {
+	err := probeHubCredential(ctx)
+	switch {
+	case err == nil:
+		return true
+	case hub.IsUnauthorized(err):
+		fmt.Fprintln(errOut, "Your stored credential is no longer valid (revoked, or replaced by a login on another machine). Signing in again…")
+		return false
+	default:
+		fmt.Fprintf(errOut, "warning: could not check your stored credential with the Hub (%s). If git or keyto is refused, run `keyto auth --force`.\n", sanitizeForTerminal(err.Error(), false))
+		return true
+	}
 }
 
 func printUsage() {

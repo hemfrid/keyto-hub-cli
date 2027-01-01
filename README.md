@@ -273,7 +273,11 @@ go build -o keyto ./cmd/keyto
 - `keyto auth` → browser SSO (RFC 8252 loopback + PKCE) → the Hub issues a
   revocable, per-user credential stored `0600` in `~/.keyto/`. If your sign-in
   has expired or been revoked, `keyto checkout` / `keyto start` re-auth you
-  automatically — no more `keyto auth --force`.
+  automatically — no more `keyto auth --force`. A plain `keyto auth` asks the
+  Hub before it reuses a stored credential: one the Hub refuses (revoked, or
+  replaced by a login on another machine — the Hub keeps one CLI credential
+  per user) starts a new login; when the Hub can't be reached it keeps the
+  stored one and says so.
 - `keyto checkout` → lists your projects, clones the chosen one via the Hub git
   proxy (or adopts a matching clone already in your cwd — see Usage), and
   configures the git remote, the `keyto credential` helper, and your commit
