@@ -1,0 +1,7 @@
+Workers runtime v1.2.0 (workerd 1.20261010.0):
+BINDING  KIND  SIZE   MIGRATIONS
+DB       D1    4 KiB  1 applied, newest 0001_init.sql
+Last snapshot: none yet
+
+Postgres:
+acme-pg: Cluster in healthy state (1/1 ready, primary acme-pg-1, last failover -)
